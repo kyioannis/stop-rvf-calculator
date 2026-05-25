@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STOP-RVF Calculator</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #64748b;
+      --line: #d7dee9;
+      --soft: #f8fafc;
+      --panel: #ffffff;
+      --accent: #981b48;
+      --accent-dark: #7f1239;
+      --accent-soft: #fff0f4;
+      --accent-line: #ffc9d7;
+      --green: #047857;
+      --green-soft: #e7fff2;
+      --yellow: #a16207;
+      --yellow-soft: #fff7dd;
+      --red: #b42318;
+      --red-soft: #fff1f1;
+      --shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(152, 27, 72, 0.08), transparent 34%),
+        linear-gradient(180deg, #ffffff 0%, #f6f8fb 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 46px 18px 44px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #0f172a;
+      font-weight: 950;
+      font-size: clamp(38px, 6vw, 66px);
+      line-height: 0.96;
+      letter-spacing: -0.06em;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 22px auto 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.07fr) minmax(330px, 0.93fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 28px 28px 20px;
+      border-bottom: 1px solid #e5eaf1;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+    }
+
+    .panel-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .form-body {
+      padding: 26px 28px 28px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .var-card {
+      border: 1px solid #e0e6ef;
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    .var-label {
+      display: block;
+      font-weight: 850;
+      font-size: 14px;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+    }
+
+    .toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle button {
+      appearance: none;
+      border: 1px solid #ccd5e2;
+      background: #fff;
+      color: #1f2937;
+      height: 48px;
+      border-radius: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-size: 14px;
+    }
+
+    .toggle button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(152, 27, 72, 0.22);
+    }
+
+    .numeric-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px;
+      gap: 16px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .range-meta {
+      display: flex;
+      justify-content: space-between;
+      color: #8191a8;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .manual-entry {
+      display: grid;
+      gap: 7px;
+      align-content: start;
+    }
+
+    .entry-label {
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding-left: 10px;
+    }
+
+    .value-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 50px;
+      border-radius: 25px;
+      border: 1px solid var(--accent-line);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 950;
+      padding: 0 12px;
+      min-width: 132px;
+    }
+
+    .value-box input {
+      width: 72px;
+      border: 0;
+      background: transparent;
+      color: var(--accent-dark);
+      font: inherit;
+      text-align: right;
+      outline: none;
+    }
+
+    .value-box .unit {
+      font-size: 13px;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .primary-btn, .secondary-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      height: 52px;
+      font-weight: 950;
+      cursor: pointer;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 16px 34px rgba(152, 27, 72, 0.22);
+    }
+
+    .primary-btn:hover { background: var(--accent-dark); }
+
+    .secondary-btn {
+      color: #334155;
+      background: #f1f5f9;
+      border: 1px solid #dbe3ee;
+    }
+
+    .prediction-body {
+      padding: 26px 28px 28px;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 0;
+      margin-bottom: 22px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 0;
+      border-bottom: 1px solid #e6ebf2;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary-row strong {
+      color: #1f2937;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .result-card {
+      border: 1px solid #e0e6ef;
+      border-radius: 24px;
+      background: #fff;
+      padding: 24px 22px 22px;
+      text-align: center;
+    }
+
+    .result-label {
+      margin: 0 0 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      color: var(--muted);
+      font-weight: 950;
+      font-size: 12px;
+    }
+
+    .placeholder {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 24px 12px 18px;
+    }
+
+    .probability {
+      display: none;
+      color: var(--accent);
+      font-size: clamp(54px, 8vw, 76px);
+      font-weight: 950;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      margin-bottom: 22px;
+    }
+
+    .bar-wrap {
+      display: none;
+    }
+
+    .track {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d7f7e4 0%, #fff1bd 50%, #ffd5d5 100%);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .marker {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #64748b;
+      transform: translate(-50%, -50%);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+    }
+
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      color: #8b9ab0;
+      font-size: 12px;
+      font-weight: 850;
+      margin-top: 10px;
+    }
+
+    .risk-pill {
+      display: none;
+      margin: 22px auto 12px;
+      width: fit-content;
+      min-width: 132px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      font-weight: 950;
+      border: 1px solid transparent;
+    }
+
+    .risk-low { color: var(--green); background: var(--green-soft); border-color: #9ae6b4; }
+    .risk-moderate { color: var(--yellow); background: var(--yellow-soft); border-color: #fde68a; }
+    .risk-high { color: var(--red); background: var(--red-soft); border-color: #fecaca; }
+
+    .definition {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 360px;
+      margin: 12px auto 0;
+    }
+
+    .citation {
+      margin: 26px 4px 0;
+      color: #53627a;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .citation p { margin: 9px 0; }
+    .citation strong { color: #1f2937; }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .page { padding-top: 28px; }
+      .hero { text-align: left; }
+      .subtitle { margin-left: 0; }
+    }
+
+    @media (max-width: 520px) {
+      .panel-header, .form-body, .prediction-body { padding-left: 18px; padding-right: 18px; }
+      .numeric-row { grid-template-columns: 1fr; }
+      .manual-entry { width: 100%; }
+      .value-box { justify-content: flex-start; width: 100%; }
+      .value-box input { width: 96px; }
+      .action-row { grid-template-columns: 1fr; }
+      .toggle { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">RVF Prediction</div>
+    <section class="hero">
+      <h1>The STOP-RVF<br />Calculator</h1>
+      <p class="subtitle">Estimating individualized risk of right ventricular failure after durable LVAD implantation.</p>
+    </section>
+
+    <section class="grid" aria-label="STOP-RVF calculator">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">STOP-RVF Variables</h2>
+          <p class="panel-note">Enter baseline preoperative variables before durable LVAD implantation. Use the sliders or type exact numeric values.</p>
+        </div>
+
+        <div class="form-body">
+          <div class="var-card">
+            <label class="var-label">Non-ischemic Cardiomyopathy</label>
+            <div class="toggle" data-toggle="nicm">
+              <button type="button" data-value="1">Yes</button>
+              <button type="button" data-value="0" class="active">No</button>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label">Intra-aortic Balloon Pump</label>
+            <div class="toggle" data-toggle="iabp">
+              <button type="button" data-value="1">Yes</button>
+              <button type="button" data-value="0" class="active">No</button>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label">Impella / VA-ECMO</label>
+            <div class="toggle" data-toggle="impella_ecmo">
+              <button type="button" data-value="1">Yes</button>
+              <button type="button" data-value="0" class="active">No</button>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label">Centrifugal LVAD Configuration</label>
+            <div class="toggle" data-toggle="centrifugal">
+              <button type="button" data-value="1">Yes</button>
+              <button type="button" data-value="0" class="active">No</button>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label">INTERMACS Profile 1-2</label>
+            <div class="toggle" data-toggle="intermacs12">
+              <button type="button" data-value="1">Yes</button>
+              <button type="button" data-value="0" class="active">No</button>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label" for="ra">Right Atrial Pressure</label>
+            <div class="numeric-row">
+              <div>
+                <input id="ra" type="range" min="0" max="30" step="0.1" value="11.5" />
+                <div class="range-meta"><span>0 mmHg</span><span>30 mmHg</span></div>
+              </div>
+              <div class="manual-entry"><div class="entry-label">Type value</div><div class="value-box"><input id="raNum" type="number" min="0" max="30" step="0.1" value="11.5" inputmode="decimal" /><span class="unit">mmHg</span></div></div>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label" for="pcwp">Pulmonary Capillary Wedge Pressure</label>
+            <div class="numeric-row">
+              <div>
+                <input id="pcwp" type="range" min="1" max="50" step="0.1" value="24.0" />
+                <div class="range-meta"><span>1 mmHg</span><span>50 mmHg</span></div>
+              </div>
+              <div class="manual-entry"><div class="entry-label">Type value</div><div class="value-box"><input id="pcwpNum" type="number" min="1" max="50" step="0.1" value="24.0" inputmode="decimal" /><span class="unit">mmHg</span></div></div>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label" for="albumin">Serum Albumin</label>
+            <div class="numeric-row">
+              <div>
+                <input id="albumin" type="range" min="1.5" max="5.5" step="0.1" value="3.5" />
+                <div class="range-meta"><span>1.5 g/dL</span><span>5.5 g/dL</span></div>
+              </div>
+              <div class="manual-entry"><div class="entry-label">Type value</div><div class="value-box"><input id="albuminNum" type="number" min="1.5" max="5.5" step="0.1" value="3.5" inputmode="decimal" /><span class="unit">g/dL</span></div></div>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label" for="creatinine">Serum Creatinine</label>
+            <div class="numeric-row">
+              <div>
+                <input id="creatinine" type="range" min="0.3" max="5.0" step="0.1" value="1.4" />
+                <div class="range-meta"><span>0.3 mg/dL</span><span>5.0 mg/dL</span></div>
+              </div>
+              <div class="manual-entry"><div class="entry-label">Type value</div><div class="value-box"><input id="creatinineNum" type="number" min="0.3" max="5.0" step="0.1" value="1.4" inputmode="decimal" /><span class="unit">mg/dL</span></div></div>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label" for="platelets">Platelet Count</label>
+            <div class="numeric-row">
+              <div>
+                <input id="platelets" type="range" min="20" max="700" step="1" value="206" />
+                <div class="range-meta"><span>20 ×10³/µL</span><span>700 ×10³/µL</span></div>
+              </div>
+              <div class="manual-entry"><div class="entry-label">Type value</div><div class="value-box"><input id="plateletsNum" type="number" min="20" max="700" step="1" value="206" inputmode="decimal" /><span class="unit">×10³/µL</span></div></div>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label" for="sodium">Serum Sodium</label>
+            <div class="numeric-row">
+              <div>
+                <input id="sodium" type="range" min="115" max="150" step="1" value="134" />
+                <div class="range-meta"><span>115 mEq/L</span><span>150 mEq/L</span></div>
+              </div>
+              <div class="manual-entry"><div class="entry-label">Type value</div><div class="value-box"><input id="sodiumNum" type="number" min="115" max="150" step="1" value="134" inputmode="decimal" /><span class="unit">mEq/L</span></div></div>
+            </div>
+          </div>
+
+          <div class="var-card">
+            <label class="var-label">ACE Inhibitor Use</label>
+            <div class="toggle" data-toggle="acei">
+              <button type="button" data-value="1">Yes</button>
+              <button type="button" data-value="0" class="active">No</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="primary-btn" type="button" id="calculate">Calculate Predicted RVF Risk</button>
+            <button class="secondary-btn" type="button" id="reset">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Personalized Prediction</h2>
+          <p class="panel-note">Calculated after all required variables are entered.</p>
+        </div>
+        <div class="prediction-body">
+          <div class="summary-list">
+            <div class="summary-row"><span>Non-ischemic cardiomyopathy:</span><strong id="sNicm">No</strong></div>
+            <div class="summary-row"><span>IABP:</span><strong id="sIabp">No</strong></div>
+            <div class="summary-row"><span>Impella / VA-ECMO:</span><strong id="sImpella">No</strong></div>
+            <div class="summary-row"><span>Centrifugal LVAD:</span><strong id="sCentrifugal">No</strong></div>
+            <div class="summary-row"><span>INTERMACS 1-2:</span><strong id="sIntermacs">No</strong></div>
+            <div class="summary-row"><span>RA/PCWP ratio:</span><strong id="sRatio">0.48</strong></div>
+            <div class="summary-row"><span>Albumin, g/dL:</span><strong id="sAlbumin">3.5</strong></div>
+            <div class="summary-row"><span>Creatinine, mg/dL:</span><strong id="sCreatinine">1.4</strong></div>
+            <div class="summary-row"><span>Platelets, ×10³/µL:</span><strong id="sPlatelets">206</strong></div>
+            <div class="summary-row"><span>Sodium, mEq/L:</span><strong id="sSodium">134</strong></div>
+            <div class="summary-row"><span>ACE inhibitor:</span><strong id="sAcei">No</strong></div>
+          </div>
+
+          <div class="result-card">
+            <p class="result-label">Calculated probability of right ventricular failure</p>
+            <div id="placeholder" class="placeholder">Press Calculate to display the predicted RVF risk.</div>
+            <div id="probability" class="probability">0.0%</div>
+            <div id="barWrap" class="bar-wrap">
+              <div class="track"><div id="marker" class="marker" style="left: 0%;"></div></div>
+              <div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            </div>
+            <div id="riskPill" class="risk-pill">Low</div>
+            <p class="definition">RVF was defined as the need for inotrope therapy for greater than 14 days and/or right-sided circulatory support within 30 days postoperatively.</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="citation" aria-label="Citation and disclaimer">
+      <p><strong>Citation:</strong> Taleb I, Kyriakopoulos CP, Fong R, ... Drakos SG. Machine Learning Multicenter Risk Model to Predict Right Ventricular Failure After Mechanical Circulatory Support: The STOP-RVF Score. <em>JAMA Cardiology</em>. 2024;9(3):272-282. doi:10.1001/jamacardio.2023.5372</p>
+      <p>This calculator is for educational and illustrative purposes only. It does not replace clinical judgment and should not be used as the sole basis for clinical decision-making.</p>
+    </section>
+  </main>
+
+  <script>
+    const defaults = {
+      toggles: {
+        nicm: 0,
+        iabp: 0,
+        impella_ecmo: 0,
+        centrifugal: 0,
+        intermacs12: 0,
+        acei: 0
+      },
+      numeric: {
+        ra: 11.5,
+        pcwp: 24.0,
+        albumin: 3.5,
+        creatinine: 1.4,
+        platelets: 206,
+        sodium: 134
+      }
+    };
+
+    const numericPairs = [
+      ["ra", "raNum", 1],
+      ["pcwp", "pcwpNum", 1],
+      ["albumin", "albuminNum", 1],
+      ["creatinine", "creatinineNum", 1],
+      ["platelets", "plateletsNum", 0],
+      ["sodium", "sodiumNum", 0]
+    ];
+
+    const state = JSON.parse(JSON.stringify(defaults));
+
+    function yesNo(v) { return Number(v) === 1 ? "Yes" : "No"; }
+    function clamp(value, min, max) { return Math.min(Math.max(value, min), max); }
+    function fmt(value, digits = 1) { return Number(value).toFixed(digits); }
+
+    function hideResult() {
+      document.getElementById("placeholder").style.display = "block";
+      document.getElementById("probability").style.display = "none";
+      document.getElementById("barWrap").style.display = "none";
+      document.getElementById("riskPill").style.display = "none";
+    }
+
+    function updateSummary() {
+      const ratio = state.numeric.pcwp > 0 ? state.numeric.ra / state.numeric.pcwp : 0;
+      document.getElementById("sNicm").textContent = yesNo(state.toggles.nicm);
+      document.getElementById("sIabp").textContent = yesNo(state.toggles.iabp);
+      document.getElementById("sImpella").textContent = yesNo(state.toggles.impella_ecmo);
+      document.getElementById("sCentrifugal").textContent = yesNo(state.toggles.centrifugal);
+      document.getElementById("sIntermacs").textContent = yesNo(state.toggles.intermacs12);
+      document.getElementById("sRatio").textContent = ratio.toFixed(2);
+      document.getElementById("sAlbumin").textContent = fmt(state.numeric.albumin, 1);
+      document.getElementById("sCreatinine").textContent = fmt(state.numeric.creatinine, 1);
+      document.getElementById("sPlatelets").textContent = String(Math.round(state.numeric.platelets));
+      document.getElementById("sSodium").textContent = String(Math.round(state.numeric.sodium));
+      document.getElementById("sAcei").textContent = yesNo(state.toggles.acei);
+    }
+
+    function setToggle(name, value, shouldHide = true) {
+      state.toggles[name] = Number(value);
+      document.querySelectorAll(`[data-toggle="${name}"] button`).forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.value) === Number(value));
+      });
+      updateSummary();
+      if (shouldHide) hideResult();
+    }
+
+    function numericDigits(id) {
+      return id === "platelets" || id === "sodium" ? 0 : 1;
+    }
+
+    function formatNumeric(id, value) {
+      const digits = numericDigits(id);
+      return digits === 0 ? String(Math.round(Number(value))) : Number(value).toFixed(digits);
+    }
+
+    function rangeBounds(id) {
+      const range = document.getElementById(id);
+      return { min: Number(range.min), max: Number(range.max) };
+    }
+
+    function syncNumericControls(id, value, source = "range") {
+      const range = document.getElementById(id);
+      const num = document.getElementById(`${id}Num`);
+      const { min, max } = rangeBounds(id);
+      const safeForSlider = clamp(Number(value), min, max);
+      range.value = safeForSlider;
+      if (source !== "number") {
+        num.value = formatNumeric(id, safeForSlider);
+      }
+    }
+
+    function setNumericFromRange(id, value, shouldHide = true) {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) return;
+      const { min, max } = rangeBounds(id);
+      const safe = clamp(parsed, min, max);
+      state.numeric[id] = safe;
+      syncNumericControls(id, safe, "range");
+      updateSummary();
+      if (shouldHide) hideResult();
+    }
+
+    function setNumericFromTypedValue(id, value, shouldHide = true) {
+      if (value === "" || value === "-" || value === ".") {
+        if (shouldHide) hideResult();
+        return;
+      }
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) {
+        if (shouldHide) hideResult();
+        return;
+      }
+      state.numeric[id] = parsed;
+      syncNumericControls(id, parsed, "number");
+      updateSummary();
+      if (shouldHide) hideResult();
+    }
+
+    function finalizeTypedNumber(id) {
+      const num = document.getElementById(`${id}Num`);
+      const { min, max } = rangeBounds(id);
+      const parsed = Number(num.value);
+      if (!Number.isFinite(parsed)) {
+        setNumericFromRange(id, defaults.numeric[id]);
+        return;
+      }
+      const safe = clamp(parsed, min, max);
+      state.numeric[id] = safe;
+      document.getElementById(id).value = safe;
+      num.value = formatNumeric(id, safe);
+      updateSummary();
+      hideResult();
+    }
+
+    document.querySelectorAll(".toggle").forEach(toggle => {
+      const name = toggle.dataset.toggle;
+      toggle.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => setToggle(name, btn.dataset.value));
+      });
+    });
+
+    numericPairs.forEach(([rangeId, numId]) => {
+      const range = document.getElementById(rangeId);
+      const num = document.getElementById(numId);
+      range.addEventListener("input", () => setNumericFromRange(rangeId, range.value));
+      num.addEventListener("input", () => setNumericFromTypedValue(rangeId, num.value));
+      num.addEventListener("blur", () => finalizeTypedNumber(rangeId));
+      num.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          finalizeTypedNumber(rangeId);
+          num.blur();
+        }
+      });
+    });
+
+    function calculateRisk() {
+      const pcwp = state.numeric.pcwp;
+      if (!pcwp || pcwp <= 0) {
+        alert("PCWP must be greater than 0 mmHg.");
+        return;
+      }
+
+      const ratio = state.numeric.ra / pcwp;
+      const logit =
+        3.67 +
+        0.31 * state.toggles.nicm +
+        0.52 * state.toggles.iabp +
+        0.67 * state.toggles.impella_ecmo +
+        0.71 * state.toggles.centrifugal +
+        0.28 * state.toggles.intermacs12 +
+        1.00 * ratio +
+        (-0.23) * state.numeric.albumin +
+        0.28 * state.numeric.creatinine +
+        (-0.002) * state.numeric.platelets +
+        (-0.04) * state.numeric.sodium +
+        (-0.45) * state.toggles.acei;
+
+      const probability = 1 / (1 + Math.exp(-logit));
+      const pct = probability * 100;
+
+      let risk = "Low";
+      let riskClass = "risk-low";
+      if (pct >= 50) {
+        risk = "High";
+        riskClass = "risk-high";
+      } else if (pct >= 20) {
+        risk = "Moderate";
+        riskClass = "risk-moderate";
+      }
+
+      const probEl = document.getElementById("probability");
+      const pill = document.getElementById("riskPill");
+      document.getElementById("placeholder").style.display = "none";
+      probEl.style.display = "block";
+      probEl.textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("barWrap").style.display = "block";
+      document.getElementById("marker").style.left = `${clamp(pct, 0, 100)}%`;
+      pill.className = `risk-pill ${riskClass}`;
+      pill.textContent = risk;
+      pill.style.display = "block";
+    }
+
+    function resetCalculator() {
+      Object.entries(defaults.toggles).forEach(([name, value]) => setToggle(name, value, false));
+      Object.entries(defaults.numeric).forEach(([id, value]) => setNumericFromRange(id, value, false));
+      updateSummary();
+      hideResult();
+    }
+
+    document.getElementById("calculate").addEventListener("click", calculateRisk);
+    document.getElementById("reset").addEventListener("click", resetCalculator);
+
+    resetCalculator();
+  </script>
+</body>
+</html>
